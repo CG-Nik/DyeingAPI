@@ -31,6 +31,7 @@ namespace DyeingAPI
 
             if (networkPrefab_item == null) { return; }
             if (networkPrefab_item.GetComponent<PhysicalMaterialPart>() == null) { return; }
+            if (other.GetComponentInParent<Pickup>().IsDocked) { return; }
 
             uint liquidHash = liquidContent.Liquid != null ? liquidContent.Liquid.Hash : 0u;
             
@@ -265,13 +266,32 @@ namespace DyeingAPI
             libMaterial_rope.ReplaceAllMaterials(material_rope);
         }
 
+        private static void InvokeEach(Action action, string eventName)
+        {
+            if (action == null)
+                return;
+
+            foreach (Action subscriber in action.GetInvocationList())
+            {
+                try
+                {
+                    subscriber();
+                }
+                catch (Exception ex)
+                {
+                    MelonLogger.Error($"{eventName} subscriber {subscriber.Method.DeclaringType?.FullName}.{subscriber.Method.Name} from {subscriber.Method.DeclaringType?.Assembly.GetName().Name} failed, continuing with the others");
+                    MelonLogger.Error(ex);
+                }
+            }
+        }
+
         private void PostSetupMaterial()
         {
-            PreSetUpDyeRecipes.Invoke();
+            InvokeEach(PreSetUpDyeRecipes, nameof(PreSetUpDyeRecipes));
 
-            SetUpDyeRecipes.Invoke();
+            InvokeEach(SetUpDyeRecipes, nameof(SetUpDyeRecipes));
 
-            PostSetUpDyeRecipes.Invoke();
+            InvokeEach(PostSetUpDyeRecipes, nameof(PostSetUpDyeRecipes));
         }
 
         private void SetUpColorlessDyeRecipes()
