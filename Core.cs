@@ -34,9 +34,9 @@ namespace DyeingAPI
             if (other.GetComponentInParent<Pickup>().IsDocked) { return; }
 
             uint liquidHash = liquidContent.Liquid != null ? liquidContent.Liquid.Hash : 0u;
-            
+
             DyeRecipe? dyeRecipe = DyeRecipe.GetValidDyeRecipe(networkPrefab_item.Hash, networkPrefab_item.GetComponent<PhysicalMaterialPart>().PhysicalMaterial.Hash, liquidHash, liquidContent.Data);
-            
+
             if (dyeRecipe == null) { return; }
 
             PhysicalMaterial physicalMaterial = PhysicalMaterial.All.Where(mat => mat.Hash == dyeRecipe.outputMaterial).First();
@@ -173,7 +173,7 @@ namespace DyeingAPI
             if (valueDiff > dyeRecipe.valueTolerance) { return -1f; }
             float score = Normalized(valueDiff, dyeRecipe.valueTolerance);
 
-            if (liquidValue >- MinValueForSaturation && targetValue >= MinValueForSaturation)
+            if (liquidValue > -MinValueForSaturation && targetValue >= MinValueForSaturation)
             {
                 float saturationDiff = Mathf.Abs(liquidSaturation - targetSaturation);
                 if (saturationDiff > dyeRecipe.saturationTolerance) { return -1f; }
@@ -215,6 +215,7 @@ namespace DyeingAPI
         public static List<uint> leatherPrefabHashes = [23206u, 47760u, 63204u];
         public static List<uint> canvasPrefabHashes = [34570u];
         public static List<uint> ropePrefabHashes = [43836u];
+        public static List<uint> woodPrefabHashes = [47118u, 232u, 290u, 58068u, 61674u, 20564u];
 
         public override void OnInitializeMelon()
         {
